@@ -164,8 +164,8 @@ export function Simulator() {
               <Slider
                 className="mt-2"
                 min={10}
-                max={600}
-                step={10}
+                max={3000}
+                step={50}
                 value={[speed]}
                 onValueChange={([v]) => setSpeed(v)}
               />
