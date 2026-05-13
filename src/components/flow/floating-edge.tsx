@@ -40,9 +40,9 @@ export function FloatingEdge({
   const color = TONE_COLOR[tone];
   const offset = d.offset ?? 0;
 
-  let edgePath = "";
-  let labelX = 0;
-  let labelY = 0;
+  let edgePath: string;
+  let labelX: number;
+  let labelY: number;
 
   if (offset !== 0) {
     const midX = (sx + tx) / 2;

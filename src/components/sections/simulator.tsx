@@ -41,7 +41,6 @@ export function Simulator() {
   const lastTick = useRef<number>(0);
 
   useEffect(() => {
-    if (!running) return;
     let raf = 0;
     const tick = (t: number) => {
       if (!lastTick.current) lastTick.current = t;
@@ -49,25 +48,30 @@ export function Simulator() {
       const advance = Math.floor(dt * speed);
       if (advance > 0) {
         lastTick.current = t;
-        setState((s) => step(s, advance));
+        setState((s) => {
+          const next = step(s, advance);
+          if (
+            next.phase === "enacted" ||
+            next.phase === "rejected" ||
+            next.phase === "cancelled"
+          ) {
+            setRunning(false);
+          }
+          return next;
+        });
       }
-      raf = requestAnimationFrame(tick);
+      if (running) {
+        raf = requestAnimationFrame(tick);
+      }
     };
-    raf = requestAnimationFrame(tick);
+    if (running) {
+      raf = requestAnimationFrame(tick);
+    }
     return () => {
       cancelAnimationFrame(raf);
       lastTick.current = 0;
     };
   }, [running, speed]);
-
-  useEffect(() => {
-    if (
-      state.phase === "enacted" ||
-      state.phase === "rejected" ||
-      state.phase === "cancelled"
-    )
-      setRunning(false);
-  }, [state.phase]);
 
   const reviewTally = useMemo(
     () =>

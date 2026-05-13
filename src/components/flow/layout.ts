@@ -72,6 +72,7 @@ export function layoutWithDagre(
     const h = heightFor(n);
     // Remove explicit width/height to force React Flow to measure the DOM nodes.
     // This fixes edge intersections that rely on exact bounding boxes.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { width, height, ...rest } = n;
     return {
       ...rest,

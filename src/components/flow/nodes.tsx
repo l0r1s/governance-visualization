@@ -154,6 +154,7 @@ export const StepNode = memo(function StepNode({
   );
 });
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const nodeTypes = {
   pallet: PalletNode,
   state: StateNode,
