@@ -56,7 +56,7 @@ export function computeDelay(inputs: DelayInputs): DelayOutput {
 
   // Fast-track / cancel thresholds are checked against absolute ratios first,
   // matching the conclude logic in the pallet (advance_ongoing).
-  if (approval >= fastTrackThreshold) {
+  if (approvalCount - rejectionCount >= Math.ceil(fastTrackThreshold * totalVoters)) {
     return {
       delayBlocks: 0,
       branch: "fast-track",
@@ -66,7 +66,7 @@ export function computeDelay(inputs: DelayInputs): DelayOutput {
       curvedProgress: 1,
     };
   }
-  if (rejection >= cancelThreshold) {
+  if (rejectionCount - approvalCount >= Math.ceil(cancelThreshold * totalVoters)) {
     return {
       delayBlocks: maxDelayBlocks,
       branch: "cancel",
@@ -77,23 +77,25 @@ export function computeDelay(inputs: DelayInputs): DelayOutput {
     };
   }
 
-  if (approval >= rejection) {
-    const net = approval - rejection;
-    const progress = fastTrackThreshold > 0 ? Math.min(1, net / fastTrackThreshold) : 0;
+  if (approvalCount >= rejectionCount) {
+    const netVotes = approvalCount - rejectionCount;
+    const fastTrackNet = Math.ceil(fastTrackThreshold * totalVoters);
+    const progress = fastTrackNet > 0 ? Math.min(1, netVotes / fastTrackNet) : 0;
     const curved = applyCurve(curve, progress);
     const remaining = 1 - curved;
     const delay = Math.floor(remaining * initialDelayBlocks);
     return {
       delayBlocks: delay,
       branch: "approval",
-      netVotes: approvalCount - rejectionCount,
+      netVotes,
       netRatio: approval - rejection,
       progress,
       curvedProgress: curved,
     };
   } else {
-    const net = rejection - approval;
-    const progress = cancelThreshold > 0 ? Math.min(1, net / cancelThreshold) : 0;
+    const netVotes = rejectionCount - approvalCount;
+    const cancelNet = Math.ceil(cancelThreshold * totalVoters);
+    const progress = cancelNet > 0 ? Math.min(1, netVotes / cancelNet) : 0;
     const curved = applyCurve(curve, progress);
     const maxExtension = Math.max(0, maxDelayBlocks - initialDelayBlocks);
     const delay = initialDelayBlocks + Math.floor(curved * maxExtension);
